@@ -13,15 +13,24 @@ from cv_bridge import CvBridge
 
 def gstreamer_pipeline(
     sensor_id=0,
-    capture_width=3840,
-    capture_height=2160,
-    display_width=3840,
-    display_height=2160,
+    capture_width=4032,
+    capture_height=3040,
+    display_width=504,#int(1008),
+    display_height=380,#int(760),
     framerate=20,
     flip_method=1,
 ):
+#def gstreamer_pipeline(
+#    sensor_id=0,
+#    capture_width=3840,
+#    capture_height=2160,
+#    display_width=3840,
+#    display_height=2160,
+#    framerate=20,
+#    flip_method=2,
+#):
     return (
-        "nvarguscamerasrc sensor_mode=1 sensor-id=%d !"
+        "nvarguscamerasrc sensor_mode=0 sensor-id=%d !"
         "video/x-raw(memory:NVMM), width=(int)%d, height=(int)%d, framerate=(fraction)%d/1 ! "
         "nvvidconv flip-method=%d ! "
         "video/x-raw, width=(int)%d, height=(int)%d, format=(string)BGRx ! "
@@ -41,18 +50,17 @@ def gstreamer_pipeline(
 
 class CameraNode(Node):
     def __init__(self, **kwargs):
-        super().__init__("camera_node")
+        super().__init__("back_camera_node")
         image_topic_ = self.declare_parameter(
-            "image_topic", "/image/left/image_compressed").value
+            "image_topic", "/image/back/image_compressed").value
         self.frame_id_ = self.declare_parameter("frame_id", "camera").value
         self.image_publisher_ = self.create_publisher(CompressedImage, image_topic_, 1)
         self.br = CvBridge()
 
         self.get_logger().info(
             f"Starting publisher:\n {gstreamer_pipeline(flip_method=0)}")
-        self.video_capture = cv2.VideoCapture(
-            gstreamer_pipeline(flip_method=3,framerate=10), cv2.CAP_GSTREAMER)
-
+        #self.video_capture = cv2.VideoCapture(gstreamer_pipeline(capture_width=4032, display_height=380, display_width=504, capture_height=3040, flip_method=3,framerate=10), cv2.CAP_GSTREAMER)
+        self.video_capture = cv2.VideoCapture(gstreamer_pipeline(flip_method=3,framerate=10), cv2.CAP_GSTREAMER)
         self.timer = self.create_timer(1.0/60, self.image_callback)
         self.publish_timer = self.create_timer(1/10.0, self.publish_callback)
         self.last_image = None
