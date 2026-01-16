@@ -21,7 +21,8 @@ setup(
     entry_points={
         'console_scripts': [
             'simple_camera = csi_camera.ros2_simple_camera:main',
-            'dual_camera = csi_camera.ros2_dual_camera:main'
+            'dual_camera = csi_camera.ros2_dual_camera:main',
+            'back_camera_viz = csi_camera.back_camera_visualization:main'
         ],
     },
 )
